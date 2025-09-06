@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Historique Livraisons</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f8f9fa;
+      color: #343a40;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    #historique-list {
+      max-width: 700px;
+      margin: 0 auto;
+      list-style-type: none;
+      padding: 0;
+    }
+    #historique-list li {
+      background: white;
+      margin-bottom: 10px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      font-size: 1.1rem;
+    }
+    #historique-list li.error {
+      color: red;
+      text-align: center;
+    }
+    .statut-en-cours {
+      color: #007bff;
+      font-weight: bold;
+    }
+    .statut-livree {
+      color: #28a745;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>📜 Historique des Livraisons</h1>
+
+  <ul id="historique-list">
+    <!-- Liste des livraisons chargée dynamiquement -->
+  </ul>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      fetch('/api/livraison/all')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("Erreur lors de la récupération des données");
+          }
+          return response.json();
+        })
+        .then(data => {
+          const ul = document.getElementById("historique-list");
+          ul.innerHTML = "";
+
+          if (!Array.isArray(data) || data.length === 0) {
+            ul.innerHTML = "<li>Aucune livraison enregistrée.</li>";
+            return;
+          }
+
+          data.forEach(l => {
+            const item = document.createElement("li");
+
+            // Date de création formatée
+            let dateCree = l.cree_le ? new Date(l.cree_le).toLocaleDateString('fr-FR') : "?";
+            // Date de livraison formatée (optionnelle)
+            let dateLivree = l.livree_le ? new Date(l.livree_le).toLocaleDateString('fr-FR') : null;
+
+            const quantite = l.quantite ?? "?";
+            const plural = quantite > 1 ? "s" : "";
+
+            // Statut coloré
+            let statutClass = "";
+            if (l.statut === "en cours") statutClass = "statut-en-cours";
+            else if (l.statut === "livrée") statutClass = "statut-livree";
+
+            item.innerHTML = `📦 Livraison #${l.id ?? "?"} — <strong>${l.nom_produit ?? "Produit inconnu"}</strong>, ${quantite} unité${plural}, <span class="${statutClass}">${l.statut ?? "Statut inconnu"}</span><br/>
+                              Créée le : ${dateCree}` + 
+                              (dateLivree ? `<br/>Livrée le : ${dateLivree}` : "");
+
+            ul.appendChild(item);
+          });
+        })
+        .catch(error => {
+          const ul = document.getElementById("historique-list");
+          ul.innerHTML = `<li class="error">Erreur : ${error.message}</li>`;
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Modifier un produit</title>
+    <style>
+        body {
+            font-family: "Segoe UI", sans-serif;
+            background-color: #f1f3f6;
+            margin: 0;
+            padding: 40px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #007BFF;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 20px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #f9f9f9;
+        }
+
+        input[disabled],
+        textarea[disabled] {
+            background-color: #e9ecef;
+            color: #666;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 12px;
+            background-color: #007BFF;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .message {
+            margin-top: 20px;
+            text-align: center;
+            color: red;
+        }
+
+        .retour {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #007BFF;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .retour:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✏️ Modifier un produit</h1>
+
+        <form id="form-modif" novalidate>
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" disabled aria-disabled="true" />
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" disabled aria-disabled="true"></textarea>
+
+            <label for="quantite">Quantité *</label>
+            <input type="number" id="quantite" name="quantite" min="0" required aria-required="true" />
+
+            <label for="seuil_alerte">Seuil d'alerte *</label>
+            <input type="number" id="seuil_alerte" name="seuil_alerte" min="0" required aria-required="true" />
+
+            <button type="submit">💾 Enregistrer les modifications</button>
+
+            <div class="message" id="message-erreur" role="alert" aria-live="assertive"></div>
+        </form>
+
+        <a class="retour" href="/stock/liste">← Retour à la liste des produits</a>
+    </div>
+
+    <script>
+        // Récupérer l'ID depuis l'URL, sans slash final
+        const pathParts = window.location.pathname.replace(/\/$/, '').split('/');
+        const id = pathParts[pathParts.length - 1];
+
+        async function chargerProduit() {
+            try {
+                const res = await fetch(`/api/stock/${id}`);
+                if (!res.ok) throw new Error("Produit non trouvé");
+                const p = await res.json();
+
+                document.getElementById('nom').value = p.nom || "";
+                document.getElementById('description').value = p.description || "";
+                document.getElementById('quantite').value = p.quantite ?? "";
+                document.getElementById('seuil_alerte').value = p.seuil_alerte ?? "";
+            } catch (e) {
+                const messageErreur = document.getElementById('message-erreur');
+                messageErreur.textContent = e.message;
+                console.error(e);
+            }
+        }
+
+        document.getElementById('form-modif').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const messageErreur = document.getElementById('message-erreur');
+            messageErreur.textContent = "";
+
+            const quantite = parseInt(this.quantite.value);
+            const seuil = parseInt(this.seuil_alerte.value);
+
+            if (isNaN(quantite) || quantite < 0 || isNaN(seuil) || seuil < 0) {
+                messageErreur.textContent = "Veuillez entrer des valeurs valides (≥ 0) pour la quantité et le seuil d'alerte.";
+                return;
+            }
+
+            const data = { quantite, seuil_alerte: seuil };
+
+            try {
+                const res = await fetch(`/api/stock/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    messageErreur.textContent = err.message || "Erreur lors de la modification.";
+                    return;
+                }
+
+                // Redirection après succès
+                window.location.href = '/stock/liste';
+            } catch (error) {
+                messageErreur.textContent = "Erreur réseau ou serveur.";
+                console.error(error);
+            }
+        });
+
+        chargerProduit();
+    </script>
+
+</body>
+</html>

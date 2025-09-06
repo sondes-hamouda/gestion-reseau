@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>📦 Liste des Produits</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 40px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .add-btn-container {
+      max-width: 1000px;
+      margin: 10px auto 30px auto;
+      text-align: right;
+    }
+
+    .btn-add {
+      background-color: #27ae60;
+      color: white;
+      padding: 10px 18px;
+      font-weight: bold;
+      border-radius: 8px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-add:hover {
+      background-color: #1e874b;
+    }
+
+    .search-container {
+      max-width: 800px;
+      margin: 0 auto 20px auto;
+    }
+
+    .search-container input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .table-wrapper {
+      max-width: 1000px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #2c3e50;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-info {
+      background-color: #3498db;
+      color: white;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-info:hover {
+      background-color: #2980b9;
+    }
+
+    .btn-danger {
+      background-color: #e74c3c;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #c0392b;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📦 Liste des Produits Électroniques</h1>
+
+  <div class="add-btn-container">
+    <a href="/produit/ajouter" class="btn btn-add">➕ Ajouter un produit</a>
+  </div>
+
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="🔍 Rechercher par nom ou description..." />
+  </div>
+
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nom</th>
+          <th>Description</th>
+          <th>Quantité</th>
+          <th>Seuil</th>
+          <th>Prédiction</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="produitTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let produits = [];
+
+    async function chargerProduits() {
+      try {
+        const res = await fetch('/api/produits');
+        if (!res.ok) throw new Error('Erreur lors du chargement des produits');
+        produits = await res.json();
+        afficherProduits(produits);
+      } catch (e) {
+        alert('Erreur : ' + e.message);
+        console.error(e);
+      }
+    }
+
+    function afficherProduits(liste) {
+      const tbody = document.getElementById('produitTableBody');
+      tbody.innerHTML = '';
+
+      if (liste.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Aucun produit trouvé.</td></tr>';
+        return;
+      }
+
+      liste.forEach((p, index) => {
+        const predictionLink = `<a href="/produit/prediction?nom=${encodeURIComponent(p.nom)}" class="btn btn-info" title="Voir la prédiction">📊</a>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${p.nom}</td>
+          <td>${p.description ? p.description : '-'}</td>
+          <td>${p.quantite}</td>
+          <td>${p.seuil_alerte}</td>
+          <td>${predictionLink}</td>
+          <td>
+            <button class="btn btn-danger" title="Supprimer" onclick="supprimerProduit('${p.id}')">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+      const filter = this.value.toLowerCase();
+      const filtered = produits.filter(p =>
+        p.nom.toLowerCase().includes(filter) ||
+        (p.description && p.description.toLowerCase().includes(filter))
+      );
+      afficherProduits(filtered);
+    });
+
+    async function supprimerProduit(id) {
+      if (confirm('❗ Voulez-vous vraiment supprimer ce produit ?')) {
+        try {
+          const res = await fetch(`/api/produits/${id}`, { method: 'DELETE' });
+          if (!res.ok) throw new Error('Erreur lors de la suppression');
+          await chargerProduits();
+        } catch (e) {
+          alert('Erreur : ' + e.message);
+          console.error(e);
+        }
+      }
+    }
+
+    window.onload = chargerProduits;
+  </script>
+
+</body>
+</html>

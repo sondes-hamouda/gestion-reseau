@@ -1,0 +1,6 @@
+prometheus-api-client
+elasticsearch
+prometheus_client
+flask
+requests
+docker

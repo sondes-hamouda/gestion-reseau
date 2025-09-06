@@ -1,0 +1,14 @@
+cluster.name: "mon-cluster"
+node.name: "node-1"
+node.roles: ["master", "data", "ingest"]
+
+network.host: 0.0.0.0
+http.port: 9200
+
+path.data: /usr/share/elasticsearch/data
+path.logs: /usr/share/elasticsearch/logs
+
+xpack.security.enabled: false
+
+discovery.type: single-node
+

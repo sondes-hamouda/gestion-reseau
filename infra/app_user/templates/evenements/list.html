@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartNet - Événements</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body {
+      margin: 0; padding: 0;
+      background: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+    }
+    .navbar {
+      background-color: #222;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #f8f9fa !important;
+      letter-spacing: 0.1em;
+    }
+    .nav-link {
+      color: #ccc !important;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      color: #0d6efd !important;
+    }
+
+    .main-content {
+      margin-top: 80px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 20px 15px;
+    }
+
+    h2 {
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      color: #0d6efd;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .search-bar {
+      max-width: 400px;
+      margin: 0 auto 30px auto;
+    }
+
+    .event-card {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 1.3rem 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: box-shadow 0.3s ease;
+      background-color: #fafafa;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 160px;
+    }
+    .event-card:hover {
+      box-shadow: 0 8px 20px rgba(13,110,253,0.25);
+      background-color: #fff;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      color: #222;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 50px;
+      user-select: none;
+      width: fit-content;
+    }
+    .status-success {
+      background-color: #d0e9ff;
+      color: #0d6efd;
+    }
+    .status-error {
+      background-color: #ffd6d6;
+      color: #dc3545;
+    }
+    .status-inactive {
+      background-color: #fff3cd;
+      color: #f0ad4e;
+    }
+
+    .btn-details {
+      align-self: flex-start;
+      margin-top: 1rem;
+      font-weight: 600;
+      border-radius: 30px;
+      padding: 0.5rem 1.5rem;
+      color: #0d6efd;
+      border: 2px solid #0d6efd;
+      background-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-details:hover {
+      background-color: #0d6efd;
+      color: #fff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">🌐 SmartNet</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarItems" aria-controls="navbarItems" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarItems">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+          <li class="nav-item"><a class="nav-link" href="/equipements">Équipements</a></li>
+          <li class="nav-item"><a class="nav-link" href="/evenements">Événements</a></li>
+          <li class="nav-item"><a class="nav-link" href="/incidents">Incidents</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile"><i class="bi bi-person-circle"></i> Profil</a></li>
+          <li class="nav-item"><a class="nav-link" href="/auth/logout_confirm"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content container">
+    <h2>📋 État des Composants</h2>
+
+    <!-- Barre de recherche -->
+    <form class="search-bar" method="get" action="/evenements">
+      <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Rechercher un composant..." value="{{ request.query_params.q | default('') }}">
+        <button type="submit" class="btn btn-outline-primary">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Liste des événements -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% if evenements %}
+        {% for composant, info in evenements %}
+          <div class="col">
+            <div class="event-card">
+              <div>
+                <h5 class="card-title">📡 {{ composant }}</h5>
+                <span class="status
+                  {% if info.error %} status-error
+                  {% elif info.active %} status-success
+                  {% else %} status-inactive
+                  {% endif %}
+                ">
+                  {% if info.error %}
+                    <i class="bi bi-exclamation-triangle-fill"></i> Erreur
+                  {% elif info.active %}
+                    <i class="bi bi-check-circle-fill"></i> Actif
+                  {% else %}
+                    <i class="bi bi-x-circle-fill"></i> Inactif
+                  {% endif %}
+                </span>
+              </div>
+              <a href="/evenements/{{ composant | urlencode }}" class="btn-details">
+                <i class="bi bi-eye"></i> Voir les détails
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-info text-center">Aucun événement trouvé.</div>
+      {% endif %}
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

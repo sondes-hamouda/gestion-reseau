@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Liste des Livraisons</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      padding: 20px;
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    h1 {
+      font-weight: 700;
+      color: #343a40;
+    }
+    .btn-group-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .search-bar {
+      max-width: 300px;
+      flex-grow: 1;
+      min-width: 200px;
+    }
+    .message-empty {
+      text-align: center;
+      font-style: italic;
+      color: #888;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 class="mb-4">📦 Liste des Livraisons</h1>
+
+    <div class="btn-group-top">
+      <input
+        type="text"
+        id="searchInput"
+        class="form-control search-bar"
+        placeholder="🔍 Rechercher..."
+        aria-label="Recherche livraisons"
+        autocomplete="off"
+      />
+      <div>
+        <a href="/livraison/historique" class="btn btn-outline-info me-2">📜 Historique</a>
+        <a href="/livraison/ajouter" class="btn btn-success">➕ Ajouter</a>
+      </div>
+    </div>
+
+    <table class="table table-hover table-striped align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Produit</th>
+          <th scope="col">Quantité</th>
+          <th scope="col">Date création</th>
+          <th scope="col">Statut</th>
+          <th scope="col" style="min-width: 110px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="livraisonTable">
+        <!-- Contenu dynamique -->
+      </tbody>
+    </table>
+
+    <div id="messageEmpty" class="message-empty" style="display: none;">
+      Aucune livraison trouvée.
+    </div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("livraisonTable");
+    const messageEmpty = document.getElementById("messageEmpty");
+    let livraisons = [];
+
+    // Récupère toutes les livraisons
+    async function fetchLivraisons() {
+      try {
+        const response = await fetch("/api/livraison/all");
+        if (!response.ok) throw new Error("Erreur lors du chargement des livraisons");
+        livraisons = await response.json();
+        renderTable(livraisons);
+      } catch (error) {
+        console.error(error);
+        messageEmpty.textContent = "❌ Erreur de chargement des livraisons.";
+        messageEmpty.style.display = "block";
+      }
+    }
+
+    // Affiche les données dans le tableau
+    function renderTable(data) {
+      tableBody.innerHTML = "";
+
+      if (!Array.isArray(data) || data.length === 0) {
+        messageEmpty.style.display = "block";
+        return;
+      }
+
+      messageEmpty.style.display = "none";
+
+      data.forEach(liv => {
+        const dateFormatted = liv.cree_le
+          ? new Date(liv.cree_le).toLocaleDateString("fr-FR")
+          : "-";
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${liv.id ?? "-"}</td>
+          <td>${liv.nom_produit ?? "-"}</td>
+          <td>${liv.quantite ?? 0}</td>
+          <td>${dateFormatted}</td>
+          <td>${liv.statut ?? "-"}</td>
+          <td>
+            <a href="/livraison/modifier/${liv.id}" class="btn btn-sm btn-outline-primary" title="Modifier">📝</a>
+            <button class="btn btn-sm btn-outline-danger" title="Supprimer" onclick="supprimer(${liv.id})">🗑️</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Supprime une livraison par son ID
+    function supprimer(id) {
+      if (!id) return alert("ID invalide pour suppression.");
+      if (confirm("❗ Confirmer la suppression ?")) {
+        fetch(`/api/livraison/${id}`, { method: "DELETE" })
+          .then(response => {
+            if (!response.ok) throw new Error("Échec de la suppression");
+            fetchLivraisons();
+          })
+          .catch(error => alert("Erreur : " + error.message));
+      }
+    }
+
+    // Filtre le tableau selon la recherche
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.toLowerCase().trim();
+
+      const filtered = livraisons.filter(liv =>
+        (liv.nom_produit && liv.nom_produit.toLowerCase().includes(term)) ||
+        (liv.statut && liv.statut.toLowerCase().includes(term)) ||
+        (liv.cree_le &&
+          new Date(liv.cree_le).toLocaleDateString("fr-FR").includes(term)) ||
+        (liv.id && liv.id.toString().includes(term))
+      );
+
+      renderTable(filtered);
+    });
+
+    // Chargement initial
+    fetchLivraisons();
+  </script>
+</body>
+</html>

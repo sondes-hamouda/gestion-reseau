@@ -1,0 +1,5 @@
+flask==2.3.3
+prometheus_client==0.17.1
+requests==2.31.0
+elasticsearch==8.12.1  # ⚠️ ou adapte selon la version de ton cluster
+

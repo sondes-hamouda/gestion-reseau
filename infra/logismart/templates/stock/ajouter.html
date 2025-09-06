@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ajouter un Produit</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title {
+      font-weight: bold;
+      color: #0d6efd;
+    }
+
+    .form-label {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .btn-primary {
+      background-color: #0d6efd;
+      border-color: #0d6efd;
+      border-radius: 8px;
+    }
+
+    .btn-secondary {
+      border-radius: 8px;
+    }
+
+    .icon-title {
+      color: #0d6efd;
+      margin-right: 10px;
+    }
+
+    .form-control {
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="card p-4">
+          <h3 class="card-title text-center mb-4">
+            <i class="fas fa-microchip icon-title"></i> Ajouter un Produit Électronique
+          </h3>
+
+          <form id="form-ajout" novalidate>
+            <div class="mb-3">
+              <label for="nom" class="form-label">🔌 Nom du produit <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                id="nom"
+                name="nom"
+                class="form-control"
+                placeholder="ex: Capteur de température"
+                required
+                minlength="2"
+                maxlength="100"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">📝 Description</label>
+              <textarea
+                id="description"
+                name="description"
+                class="form-control"
+                rows="3"
+                placeholder="ex: Capteur basé sur DS18B20..."
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="quantite" class="form-label">📦 Quantité en stock <span class="text-danger">*</span></label>
+              <input
+                type="number"
+                id="quantite"
+                name="quantite"
+                class="form-control"
+                min="0"
+                placeholder="ex: 100"
+                required
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="seuil_alerte" class="form-label">⚠️ Seuil d'alerte</label>
+              <input
+                type="number"
+                id="seuil_alerte"
+                name="seuil_alerte"
+                class="form-control"
+                min="0"
+                value="10"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-plus-circle me-1"></i> Ajouter
+              </button>
+              <a href="/produit/liste" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Retour
+              </a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('form-ajout').addEventListener('submit', async e => {
+      e.preventDefault();
+
+      // Récupération des valeurs du formulaire
+      const nom = e.target.nom.value.trim();
+      const description = e.target.description.value.trim();
+      const quantite = parseInt(e.target.quantite.value, 10);
+      const seuil_alerte = parseInt(e.target.seuil_alerte.value, 10);
+
+      // Validation simple côté client (quantité et seuil >=0)
+      if (!nom || nom.length < 2) {
+        alert("Le nom du produit est obligatoire et doit contenir au moins 2 caractères.");
+        return;
+      }
+      if (isNaN(quantite) || quantite < 0) {
+        alert("La quantité doit être un entier positif ou nul.");
+        return;
+      }
+      if (isNaN(seuil_alerte) || seuil_alerte < 0) {
+        alert("Le seuil d'alerte doit être un entier positif ou nul.");
+        return;
+      }
+
+      const data = { nom, description, quantite, seuil_alerte };
+
+      try {
+        const res = await fetch('/api/stock', { // corrige endpoint à /api/stock si gestion_stock.py expose sous ce prefix
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+
+        if (res.ok) {
+          alert('✅ Produit ajouté avec succès !');
+          window.location.href = '/produit/liste';
+        } else {
+          const err = await res.json();
+          alert('❌ Erreur : ' + (err.message || "Erreur inconnue"));
+        }
+      } catch (error) {
+        alert('❌ Erreur réseau ou serveur : ' + error.message);
+      }
+    });
+  </script>
+
+</body>
+</html>

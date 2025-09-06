@@ -1,0 +1,901 @@
+services:
+  # Routeur R1
+  r1:
+    build:
+      context: ./router/router1
+    container_name: router_r1
+    labels:
+      service_name: r1
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7051:7051"   # Flask API
+      - "9151:9151"   # Prometheus metrics
+      
+    networks:
+      infra_net: {}
+      fw1_net:
+        ipv4_address: 10.0.1.10
+      fw2_net:
+        ipv4_address: 10.0.2.10
+      monitor-net:
+        ipv4_address: 172.20.0.50
+
+  # Pare-feu fw1
+  fw1:
+    build:
+      context: ./firewall/fw1
+    container_name: firewall_fw1
+    labels:
+      service_name: fw1 
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7050:7050"   # Flask API
+      - "9150:9150"   # Prometheus metrics
+    networks:
+      fw1_net:
+        ipv4_address: 10.0.1.2
+      sw_core1_net:
+        ipv4_address: 10.0.10.10
+      monitor-net:
+        ipv4_address: 172.20.0.2
+
+  # Pare-feu fw2
+  fw2:
+    build:
+      context: ./firewall/fw2
+    container_name: firewall_fw2
+    labels:
+      service_name: fw2
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7007:7007"   # Flask API
+      - "9123:9123"   # Prometheus metrics
+    networks:
+      fw2_net:
+        ipv4_address: 10.0.2.20
+      sw_core2_net:
+        ipv4_address: 10.0.20.10
+      monitor-net:
+        ipv4_address: 172.20.0.3
+
+
+
+  # Switch sw-core1
+  sw_core1:
+    build:
+      context: ./switches/sw-core1
+    container_name: sw-core1
+    labels:
+      service_name: sw_core1
+    ports:
+      - "7005:7005"   # Flask API
+      - "9121:9121"   # Prometheus metrics
+    cap_add:
+       - NET_ADMIN  
+    networks:
+      sw_core1_net:
+        ipv4_address: 10.0.10.2
+      pc1_net:
+        ipv4_address: 10.0.11.10
+      pc2_net:
+        ipv4_address: 10.0.12.10
+      pc5_net:
+        ipv4_address: 10.0.42.10  
+      pc6_net:
+        ipv4_address: 10.0.43.10
+      pc7_net:
+        ipv4_address: 10.0.44.10  
+      sensor_net:
+        ipv4_address: 10.0.13.10
+      camera_monitor_net:
+        ipv4_address: 10.0.48.10
+      pc4_net:
+        ipv4_address: 10.0.89.20   
+      monitor-net:
+        ipv4_address: 172.20.0.4
+  
+
+  # PC1
+  pc1:
+    build:
+      context: ./pcs/pc1
+    container_name: pc1
+   
+    ports:
+      - "7004:7004"   # Flask API
+      - "9120:9120"   # Prometheus metrics
+    networks:
+      pc1_net:
+        ipv4_address: 10.0.11.2
+      monitor-net:
+        ipv4_address: 172.20.0.5
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+       - NET_ADMIN
+  
+
+  # PC2
+  pc2:
+    build:
+      context: ./pcs/pc2
+    container_name: pc2
+  
+    ports:
+      - "7043:7043"
+      - "9143:9143"
+    networks:
+      pc2_net:
+        ipv4_address: 10.0.12.2
+      monitor-net:
+        ipv4_address: 172.20.0.6
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+     - NET_ADMIN
+  
+  
+   # PC5
+  pc5:
+    build:
+      context: ./pcs/pc5
+    container_name: pc5
+  
+    ports:
+      - "7041:7041"   # Flask API
+      - "9141:9141"   # Prometheus metrics
+    networks:
+      pc5_net:
+        ipv4_address: 10.0.42.2
+      monitor-net:
+        ipv4_address: 172.20.0.69
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+       - NET_ADMIN 
+  # PC4
+  pc4:
+    build:
+      context: ./pcs/pc4
+    container_name: pc4
+   
+    ports:
+      - "7087:7087"   # Flask API
+      - "9128:9128"   # Prometheus metrics
+    networks:
+      pc4_net:
+        ipv4_address: 10.0.89.2
+      monitor-net:
+        ipv4_address: 172.20.0.62
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+       - NET_ADMIN
+  # PC6
+  pc6:
+    build:
+      context: ./pcs/pc6
+    container_name: pc6
+
+    ports:
+      - "7046:7046"
+      - "9144:9144"
+    networks:
+      pc6_net:
+        ipv4_address: 10.0.43.2
+      monitor-net:
+        ipv4_address: 172.20.0.66
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+     - NET_ADMIN   
+  # PC7
+  pc7:
+    build:
+      context: ./pcs/pc7
+    container_name: pc7
+    ports:
+      - "7053:7053"
+      - "9148:9148"
+    networks:
+      pc7_net:
+        ipv4_address: 10.0.44.2
+      monitor-net:
+        ipv4_address: 172.20.0.65
+    environment:
+      - SWCORE1_IP=sw-core1
+    depends_on:
+      - sw_core1
+    cap_add:
+     - NET_ADMIN   
+  # Capteur température/humidité
+  sensor1:
+    build:
+      context: ./sensor/sensor1
+    container_name: capteur_temp_hum
+    labels:
+      service_name: sensor1
+    ports:
+      - "7010:7010"   # Flask API
+      - "9110:9110"   # Prometheus metric  
+    networks:
+      sensor_net:
+        ipv4_address: 10.0.13.2
+      monitor-net:
+        ipv4_address: 172.20.0.7
+    environment:
+      - CITY=Monastir,TN
+      - API_KEY=ta_cle_api_openweathermap
+      - OPENWEATHERMAP_API_KEY=376ac89574cc122c50d2d16419f839bf
+    cap_add:
+       - NET_ADMIN
+  # Switch sw-core2
+  sw_core2:
+    build:
+      context: ./switches/sw-core2
+    container_name: sw-core2
+    labels:
+      service_name: sw_core2
+    ports:
+      - "7006:7006"   # Flask API
+      - "9122:9122"   # Prometheus metrics
+    networks:
+      sw_core2_net:
+        ipv4_address: 10.0.20.20
+      pc3_net:
+        ipv4_address: 10.0.21.10
+      ubuntu_net:
+        ipv4_address: 10.0.22.10
+      r3_net:
+        ipv4_address: 10.0.23.10
+       
+      monitor-net:
+        ipv4_address: 172.20.0.8
+    cap_add:
+       - NET_ADMIN  
+
+  # PC3
+  pc3:
+    build:
+      context: ./pcs/pc3
+    container_name: pc3
+    ports:
+      - "9133:9133"  # Prometheus
+      - "7020:7020"  # Flask API
+    networks:
+      pc3_net:
+        ipv4_address: 10.0.21.2
+      monitor-net:
+        ipv4_address: 172.20.0.9
+    cap_add:
+       - NET_ADMIN
+  
+
+  # Machine Ubuntu
+  ubuntu_machine:
+    build:
+      context: ./ubuntu
+    container_name: ubuntu_machine
+    ports:
+      - "7042:7042"   # Flask API
+      - "8049:8049"   # Prometheus
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  
+    depends_on:
+      - prometheus
+      - elasticsearch
+    networks:
+      ubuntu_net:
+        ipv4_address: 10.0.22.2
+      monitor-net:
+        ipv4_address: 172.20.0.10
+    cap_add:
+       - NET_ADMIN    
+
+  # Routeur R3
+  r3:
+    build:
+      context: ./router/router3
+    container_name: router_r3
+    labels:
+      service_name: r3
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7039:7039"   # Flask API
+      - "9146:9146"   # Prometheus metrics
+    networks:
+      r3_net:
+        ipv4_address: 10.0.23.20
+      cam_net:
+        ipv4_address: 10.0.30.10
+      motion_sensor_net:
+        ipv4_address: 10.0.31.10
+      server_net:
+        ipv4_address: 10.0.32.10
+      doorbell_net:
+        ipv4_address: 10.0.33.10
+      monitor-net:
+        ipv4_address: 172.20.0.11
+  camera_monitor:
+    build:
+      context: ./camera_monitor
+    container_name: camera_monitor
+    cap_add:
+       - NET_ADMIN 
+    ports:
+      - "7058:7058"   # Flask API
+      - "9158:9158"   # Prometheus metrics
+    volumes:
+      - ./videos:/videos  
+    networks:
+      camera_monitor_net:
+        ipv4_address: 10.0.48.2
+      monitor-net:
+        ipv4_address: 172.20.0.122      
+
+  # Caméra
+  camera:
+    build:
+      context: ./camera
+    container_name: camera
+    cap_add:
+       - NET_ADMIN 
+    ports:
+      - "7048:7048"   # Flask API
+      - "9102:9102"   # Prometheus metrics
+    networks:
+      cam_net:
+        ipv4_address: 10.0.30.2
+      monitor-net:
+        ipv4_address: 172.20.0.12
+
+  # Capteur de mouvement
+  motion_sensor:
+    build:
+      context: ./sensor/motion_sensor
+    container_name: motion_sensor
+    ports:
+      - "7047:7047"   # Flask API
+      - "9147:9147"   # Prometheus metrics
+    networks:
+      motion_sensor_net:
+        ipv4_address: 10.0.31.2
+      monitor-net:
+        ipv4_address: 172.20.0.13
+    cap_add:
+       - NET_ADMIN    
+
+  # Serveur api-collector
+  api-collector:
+    build:
+      context: ./api-collector
+    container_name: api-collector
+    
+    ports:
+      - "7040:7040"   # Flask API
+      - "9140:9140"   # Prometheus metrics
+    networks:
+      server_net:
+        ipv4_address: 10.0.32.2
+      monitor-net:
+        ipv4_address: 172.20.0.14
+    cap_add:
+       - NET_ADMIN    
+
+  # Sonnette (sonor)
+  sonor:
+    build:
+      context: ./sonor
+      dockerfile: Dockerfile
+    container_name: sonor
+    ports:
+      - "7045:7045"
+      - "9145:9145"
+    networks:
+      doorbell_net:
+        ipv4_address: 10.0.33.2
+      monitor-net:
+        ipv4_address: 172.20.0.15
+    cap_add:
+       - NET_ADMIN    
+
+  # Routeur R0
+  r0:
+    build:
+      context: ./router/router0
+    container_name: router_r0
+    labels:
+      service_name: r0
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7052:7052"
+      - "9152:9152"
+    networks:
+      infra_net: {}
+      fw0_net:
+        ipv4_address: 10.0.0.10
+      monitor-net:
+        ipv4_address: 172.20.0.16
+    command: sleep infinity
+  # Pare-feu fw0
+  fw0:
+    build:
+      context: ./firewall/fw0
+    container_name: firewall_fw0
+    labels:
+      service_name: fw0 
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    ports:
+      - "7049:7049"
+      - "9149:9149"
+    
+    networks:
+      fw0_net:
+        ipv4_address: 10.0.0.2
+      fw_proxy_net:
+        ipv4_address: 10.0.40.10 
+      monitor-net:
+        ipv4_address: 172.20.0.17
+   
+  reverse_proxy:
+    build:
+      context: ./reverse_proxy
+    container_name: reverse_proxy
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - production_app
+      - crm_app  
+      - logismart
+    ports:
+       - "80:80"
+    networks:
+      fw_proxy_net:
+        ipv4_address: 10.0.40.2
+      proxy_apps_net:
+        ipv4_address: 10.0.16.20
+ 
+     
+
+  postgres:
+    image: postgres:14
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: pfe_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5435:5435"
+    networks:
+      gestion_produit_net:
+        ipv4_address: 10.0.50.20
+ 
+  logismart:
+    build:
+        context: ./logismart # chemin vers le dossier contenant Dockerfile et code
+    container_name: logismart
+    ports:
+     - "5050:5050"   # API Flask
+    environment:
+      FLASK_ENV: development  # Optionnel, utile pour activer le debug Flask
+      DB_HOST: postgres       # 🔁 Doit correspondre au nom du service PostgreSQL (ici : "postgres")
+      DB_NAME: pfe_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - postgres
+   
+    networks:
+      gestion_produit_net:
+        ipv4_address: 10.0.50.2
+      proxy_apps_net:
+        ipv4_address: 10.0.16.30 
+      monitor-net:
+        ipv4_address: 172.20.0.28
+  
+  production_app:
+    build:
+      context: ./production_app  # chemin vers Dockerfile et code Flask
+    container_name: production_app
+    ports:
+      - "5040:5040"
+    cap_add:
+      - NET_ADMIN
+  
+    environment:
+      ELASTICSEARCH_HOST: elasticsearch
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_HOST: production_db     # le nom du service de la DB, OK
+      DB_NAME: production_db
+      SECRET_KEY: dev_secret_key
+      FLASK_APP: run.py
+    depends_on:
+      - production_db
+      - elasticsearch
+    networks:
+      gestion_fabrication_net:
+        ipv4_address: 10.0.80.15
+      proxy_apps_net:
+        ipv4_address: 10.0.16.25     
+      monitor-net:
+        ipv4_address: 172.20.0.87
+  
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    networks:
+      monitor-net:
+        ipv4_address: 172.20.0.20
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+     - GF_SECURITY_ADMIN_USER=admin
+     - GF_SECURITY_ADMIN_PASSWORD=MonNouveauMotDePasse
+ 
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      monitor-net:
+        ipv4_address: 172.20.0.151
+
+
+
+
+
+
+
+  # Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.10
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    networks:
+      monitor-net:
+        ipv4_address: 172.20.0.30
+    ports:
+      - "9200:9200"
+    volumes:
+      - ./elasticsearch/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml
+    restart: unless-stopped
+
+  # Elasticsearch Exporter
+  elasticsearch-exporter:
+     image: quay.io/prometheuscommunity/elasticsearch-exporter:latest
+     ports:
+       - "9114:9114"
+     command:
+         - "--es.uri=https://elasticsearch:9200"
+         - "--es.ssl-skip-verify=true"
+         - "--es.username=elastic"
+         - "--es.password=S48VH+WltIxv6fNGgg--"
+     depends_on:
+        - elasticsearch
+# Réseaux personnalisés avec sous-réseaux IPv4 fixes
+  production_db:
+    image: postgres:15
+    container_name: production_db
+    environment:
+      POSTGRES_DB: production_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"  # exposé en 5433 sur hôte, 5432 dans container
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      gestion_fabrication_net:
+        ipv4_address: 10.0.80.16
+  crm_db:
+    image: postgres:15
+    container_name: crm_db
+    environment:
+      POSTGRES_USER: crmuser
+      POSTGRES_PASSWORD: crmpass
+      POSTGRES_DB: crmdb
+    ports:
+      - "5436:5436"  # ✅ Port hôte différent si tu lances RH en même temps
+    volumes:
+      - crm_pgdata:/var/lib/postgresql/data
+    networks:
+     
+      monitor-net:
+        ipv4_address: 172.20.0.68
+  crm_app:
+    build: 
+      context: ./crm_app  # ✅ Assure-toi que ton Dockerfile est bien ici
+    container_name: crm_app
+    ports:
+      - "5056:5056"  # Le port exposé par app.py
+    depends_on:
+      - crm_db
+    environment:
+      - FLASK_ENV=development
+      - DB_HOST=crm_db
+      - DB_NAME=crmdb
+      - DB_USER=crmuser
+      - DB_PASS=crmpass
+      - SECRET_KEY=ta_cle_secrete_super_secure
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN  
+    networks:
+      gestion_crm_app_net:
+        ipv4_address: 10.0.72.5
+      proxy_apps_net:
+        ipv4_address: 10.0.16.28    
+      monitor-net:
+        ipv4_address: 172.20.0.31
+  app_reseau_db:
+    image: postgres:15
+    container_name: app_reseau_db
+    environment:
+      POSTGRES_USER: reseau_user
+      POSTGRES_PASSWORD: reseau_pass
+      POSTGRES_DB: reseau_db
+    ports:
+      - "5437:5432"
+    volumes:
+      - app_reseau_pgdata:/var/lib/postgresql/data
+    networks:
+       app-net:
+        ipv4_address: 10.0.36.22 
+ 
+  app_reseau:
+    build:
+      context: ./app_reseau  # ou image: nom_image:tag si tu utilises une image déjà buildée
+    container_name: app_reseau
+    ports:
+      - "5001:5001"  # si ton app expose un serveur Flask/FastAPI/etc.
+    environment:
+      - DB_HOST=app_reseau_db
+      - DB_PORT=5432
+      - DB_NAME=reseau_db
+      - DB_USER=reseau_user
+      - DB_PASSWORD=motdepassefort
+    volumes:
+      - ./app_reseau:/app
+      - /var/run/docker.sock:/var/run/docker.sock  #  
+    depends_on:
+      - app_reseau_db
+    networks:
+      app-net:
+        ipv4_address: 10.0.36.50
+      monitor-net:
+        ipv4_address: 172.20.0.150
+  app_user:
+    build:
+     context: ./app_user
+    container_name: app_user
+    ports:
+      - "5002:5002"  # Assure-toi que ton app_user expose bien le port 
+    environment:
+      - DB_HOST=app_reseau_db
+      - DB_PORT=5432
+      - DB_NAME=reseau_db
+      - DB_USER=reseau_user
+      - DB_PASSWORD=reseau_pass
+    volumes:
+      - ./app_user:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - app_reseau_db
+    networks:
+      app-net:
+       ipv4_address: 10.0.36.55
+      monitor-net:
+       ipv4_address: 172.20.0.155
+
+
+  
+  
+   
+networks:
+  infra_net:
+    driver: bridge
+
+  fw0_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+  app-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.36.0/24      
+
+  fw1_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+
+  fw2_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+
+  sw_core1_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.10.0/24
+
+  pc1_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.11.0/24
+
+  pc2_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.12.0/24
+  pc5_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.42.0/24     
+  pc6_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.43.0/24    
+  pc7_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.44.0/24               
+
+  sensor_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.13.0/24
+
+  sw_core2_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.20.0/24
+     
+  pc3_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.21.0/24
+  pc4_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.89.0/24      
+
+  ubuntu_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.22.0/24
+
+  r3_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.23.0/24
+
+  cam_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.30.0/24
+  camera_monitor_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.48.0/24      
+
+  motion_sensor_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.31.0/24
+
+  server_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.32.0/24
+
+  doorbell_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.33.0/24
+  fw_proxy_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.40.0/24
+ 
+ 
+  proxy_apps_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.16.0/24  
+  gestion_fabrication_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.80.0/24        
+          
+  gestion_produit_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.50.0/24    
+  gestion_crm_app_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.72.0/24   
+  monitor-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+ 
+volumes:
+  pgdata:
+  crm_pgdata:
+  db_data:
+  postgres_data:
+  app_reseau_pgdata:
+  grafana_data:

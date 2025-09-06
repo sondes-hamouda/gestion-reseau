@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Détails de l’équipement - SmartNet" />
+  <title>SmartNet - Détails de l'équipement</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body { background-color: #f3f4f6; font-family: "Segoe UI", sans-serif; margin:0; }
+    .navbar { background: linear-gradient(90deg, #0d6efd, #2563eb); padding:0.8rem 1rem; box-shadow:0 3px 8px rgba(0,0,0,0.1); }
+    .navbar .navbar-brand { font-weight:700; color:#fff; font-size:1.4rem; }
+    .navbar .nav-link { color:#f3f4f6; margin-right:1rem; }
+    .navbar .nav-link:hover { color:#ffd700; }
+    .sidebar { height:100vh; position:fixed; top:56px; left:0; width:250px; background: rgba(33,37,41,0.9); backdrop-filter: blur(10px); padding-top:20px; overflow-y:auto; }
+    .sidebar a { display:flex; align-items:center; color:#cbd5e1; padding:12px 20px; text-decoration:none; font-size:15px; border-left:3px solid transparent; transition:0.3s; }
+    .sidebar a i { margin-right:10px; }
+    .sidebar a:hover, .sidebar a.active { background-color: rgba(13,110,253,0.3); color:#fff; border-left:3px solid #0d6efd; }
+    .main-content { margin-left:250px; margin-top:56px; padding:30px; min-height:calc(100vh - 56px); display:flex; justify-content:center; align-items:flex-start; }
+    .card-custom { border-radius:15px; box-shadow:0 8px 20px rgba(0,0,0,0.1); background:white; padding:30px; max-width:700px; width:100%; }
+    .card-header-custom { font-size:1.8rem; font-weight:600; margin-bottom:20px; color:#0d6efd; }
+    .list-group-item strong { width:160px; display:inline-block; color:#555; }
+    .form-buttons { display:flex; gap:15px; margin-top:20px; flex-wrap:wrap; }
+    .form-buttons form { margin:0; }
+    .btn-custom { padding:10px 30px; border-radius:25px; min-width:120px; white-space:nowrap; }
+    @media (max-width:768px) { .sidebar { position:relative; width:100%; height:auto; } .main-content { margin-left:0; display:block; padding:15px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <a class="navbar-brand" href="#">🧠 SmartNet</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="/grafana">Accueil</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.url.path == '/about_nous' %}active{% endif %}" href="/about_nous">À propos</a></li>
+        <li class="nav-item"><a class="nav-link" href="/users/pending"><i class="bi bi-bell"></i></a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-person-circle"></i></a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <a href="/grafana" target="_blank" class="{% if request.url.path == '/grafana' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+    <a href="/admins/list" class="{% if request.url.path == '/admins/list' %}active{% endif %}"><i class="bi bi-person-lock"></i> Gérer Admins</a>
+    <a href="/users/list" class="{% if request.url.path == '/users/list' %}active{% endif %}"><i class="bi bi-people"></i> Gérer Utilisateurs</a>
+    <a href="/equipements" class="{% if request.url.path.startswith('/equipements') %}active{% endif %}"><i class="bi bi-hdd-network"></i> Équipements</a>
+    <a href="/incidents" class="{% if request.url.path.startswith('/incidents') %}active{% endif %}"><i class="bi bi-exclamation-triangle"></i> Incidents</a>
+    <a href="/evenements" class="{% if request.url.path.startswith('/evenements') %}active{% endif %}"><i class="bi bi-calendar-event"></i> Événements</a>
+    <a href="#"><i class="bi bi-box-arrow-right"></i> Déconnexion</a>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content" role="main" aria-labelledby="titre-equipement">
+    <article class="card-custom" tabindex="0">
+      <header class="card-header-custom" id="titre-equipement">Détails de l'équipement #{{ equipement.id }}</header>
+
+      <ul class="list-group mb-4" role="list">
+        <li class="list-group-item" role="listitem"><strong>Nom :</strong> {{ equipement.nom or '-' }}</li>
+        <li class="list-group-item" role="listitem"><strong>Type :</strong> {{ equipement.type or '-' }}</li>
+        <li class="list-group-item" role="listitem"><strong>Statut :</strong>
+          {% if equipement.statut == 'Actif' %}
+            <span class="badge bg-success">Actif</span>
+          {% else %}
+            <span class="badge bg-danger">Inactif</span>
+          {% endif %}
+        </li>
+        <li class="list-group-item" role="listitem"><strong>Conteneur :</strong> {{ equipement.container_name or '-' }}</li>
+        <li class="list-group-item" role="listitem"><strong>Réseaux / IP :</strong>
+          {% if equipement.networks %}
+            <ul class="mb-0">
+              {% for net_name, ip in equipement.networks.items() %}
+                <li>{{ net_name }} : {{ ip or 'N/A' }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            -
+          {% endif %}
+        </li>
+      </ul>
+
+      <div class="form-buttons" role="group" aria-label="Actions sur l'équipement">
+        <a href="/equipements" class="btn btn-secondary btn-custom">Retour</a>
+        {% if equipement.statut == 'Actif' %}
+          <form method="post" action="/equipements/{{ equipement.id }}/stop">
+            <button type="submit" class="btn btn-warning btn-custom">Désactiver</button>
+          </form>
+        {% else %}
+          <form method="post" action="/equipements/{{ equipement.id }}/start">
+            <button type="submit" class="btn btn-success btn-custom">Activer</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'router_r1'
+    static_configs:
+      - targets: ['172.20.0.1:9151']
+
+  - job_name: 'router_r0'
+    static_configs:
+      - targets: ['router_r0:9152']
+
+  - job_name: 'firewall_fw0'
+    static_configs:
+      - targets: ['firewall_fw0:9149']
+
+  - job_name: 'firewall_fw1'
+    static_configs:
+      - targets: ['firewall_fw1:9150']
+
+  - job_name: 'firewall_fw2'
+    static_configs:
+      - targets: ['firewall_fw2:9123']
+
+  - job_name: 'sw_core1'
+    static_configs:
+      - targets: ['172.20.0.4:9121']
+
+  - job_name: 'sw_core2'
+    static_configs:
+      - targets: ['sw-core2:9122']
+  - job_name: 'production_app'
+    static_configs:
+      - targets: ['production_app:5030']    
+
+  - job_name: 'pc1'
+    static_configs:
+      - targets: ['pc1:9120']
+
+  - job_name: 'pc2'
+    static_configs:
+      - targets: ['pc2:9143']
+
+  - job_name: 'pc3'
+    static_configs:
+      - targets: ['pc3:9133']
+
+  - job_name: 'sensor1'
+    static_configs:
+      - targets: ['capteur_temp_hum:9110']
+
+  - job_name: 'router_r3'
+    static_configs:
+      - targets: ['router_r3:9146']
+
+  - job_name: 'camera'
+    static_configs:
+      - targets: ['camera:9102']
+
+  - job_name: 'motion_sensor'
+    static_configs:
+      - targets: ['motion_sensor:9147']
+
+  - job_name: 'api_collector'
+    static_configs:
+      - targets: ['api-collector:9140']
+
+  - job_name: 'sonor'
+    static_configs:
+      - targets: ['sonor:9145']
+
+
+  - job_name: 'ubuntu_machine'
+    static_configs:
+      - targets: ['172.20.0.10:8049']
+ 
+
+
+# Ajoute d'autres targets ici si tu as plus de services
+

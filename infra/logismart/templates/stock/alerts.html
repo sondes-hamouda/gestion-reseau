@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Alertes de Stock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Fonts + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #1f2937;
+      color: white;
+      padding: 1rem 2rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    main {
+      padding: 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    th {
+      background-color: #f3f4f6;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .low-stock {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+    .btn {
+      padding: 0.4rem 1rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background-color: #3b82f6;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    .btn:hover, .btn:focus {
+      background-color: #2563eb;
+      outline: none;
+    }
+    .icon-alert {
+      color: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-exclamation-triangle icon-alert" aria-hidden="true"></i> Alertes de Stock</h1>
+  </header>
+
+  <main>
+    <table aria-label="Tableau des alertes de stock critique">
+      <thead>
+        <tr>
+          <th scope="col">Produit</th>
+          <th scope="col">Quantité actuelle</th>
+          <th scope="col">Seuil critique</th>
+          <th scope="col">Statut</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <!-- Les données seront insérées dynamiquement ici -->
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    async function chargerAlertesStock() {
+      try {
+        const res = await fetch('/api/stock/alerts');
+        if (!res.ok) throw new Error('Erreur lors du chargement des alertes');
+
+        const alertes = await res.json();
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+
+        if (!alertes.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 1rem;">Aucune alerte de stock critique.</td></tr>`;
+          return;
+        }
+
+        alertes.forEach(item => {
+          const tr = document.createElement('tr');
+
+          tr.innerHTML = `
+            <td>${item.nom}</td>
+            <td class="low-stock" aria-label="Quantité actuelle">${item.quantite}</td>
+            <td aria-label="Seuil critique">${item.seuil_alerte}</td>
+            <td><span class="low-stock" aria-label="Statut stock critique">🔴 Stock critique</span></td>
+            <td><button class="btn" aria-label="Voir le produit ${item.nom}" onclick="voirProduit('${item.id}')">Voir</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error(error);
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = `<tr><td colspan="5" style="color:red; text-align:center; padding: 1rem;">Erreur lors du chargement des données.</td></tr>`;
+      }
+    }
+
+    function voirProduit(id) {
+      // Redirection vers la page de modification du produit (selon app.py)
+      window.location.href = `/stock/modifier/${id}`;
+    }
+
+    // Charger les alertes au chargement de la page
+    window.onload = chargerAlertesStock;
+  </script>
+</body>
+</html>

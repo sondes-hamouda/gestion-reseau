@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartNet - Page d'Accueil</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            background: #eef2f7;
+            color: #333;
+            padding-top: 70px; /* ✅ espace réservé pour la navbar fixe */
+        }
+
+        /* ✅ Navbar */
+        .navbar {
+            background-color: #212529;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #fff !important;
+            letter-spacing: 0.12em;
+        }
+        .nav-link {
+            color: #bbb !important;
+            font-weight: 500;
+            transition: color 0.25s ease;
+        }
+        .nav-link:hover,
+        .nav-link.active {
+            color: #0d6efd !important;
+        }
+
+        header {
+            background: #2980b9;
+            color: white;
+            padding: 60px 20px 40px; /* réduit car le décalage est déjà géré */
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 1.2em;
+            color: #ecf0f1;
+        }
+
+        .network-img {
+            text-align: center;
+            margin: 40px 20px;
+        }
+
+        .network-img img {
+            width: 90%;
+            max-width: 1000px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .network-img p {
+            margin-top: 10px;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .components-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .component {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .component:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .component h3 {
+            margin-top: 0;
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .component img {
+            width: 60px;
+            margin: 10px auto;
+            display: block;
+        }
+
+        .component p {
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #2980b9;
+            color: white;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 🚀 NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">🌐 SmartNet</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarItems" aria-controls="navbarItems" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarItems">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" href="/">Accueil</a></li>
+        <li class="nav-item"><a class="nav-link" href="/equipements">Équipements</a></li>
+        <li class="nav-item"><a class="nav-link" href="/evenements">Événements</a></li>
+        <li class="nav-item"><a class="nav-link" href="/incidents">Incidents</a></li>
+        <li class="nav-item"><a class="nav-link" href="/profile"><i class="bi bi-person-circle"></i> Profil</a></li>
+        <li class="nav-item"><a class="nav-link" href="/auth/logout_confirm"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<header>
+    <h1>Bienvenue sur SmartNet</h1>
+    <p>Aperçu complet de notre réseau intelligent et sécurisé</p>
+</header>
+
+<div class="network-img">
+    <p>Vue générale de l’architecture du réseau simulé.</p>
+</div>
+
+<div class="components-container">
+    <div class="component">
+        <h3>Routeurs</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/1048/1048953.png" alt="Routeurs">
+        <p>R0, R1 et R3 : acheminent le trafic entre Internet et les différents segments internes du réseau.</p>
+    </div>
+
+    <div class="component">
+        <h3>Firewalls</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/1048/1048957.png" alt="Firewalls">
+        <p>FW0, FW1, FW2 : protègent le réseau interne contre les accès non autorisés et filtrent le trafic.</p>
+    </div>
+
+    <div class="component">
+        <h3>Switches de cœur</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/1688/1688400.png" alt="Switches">
+        <p>SW-Core1 et SW-Core2 : assurent la redondance et la distribution des flux entre les équipements du réseau.</p>
+    </div>
+
+    <div class="component">
+        <h3>Ordinateurs et machines</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" alt="Ordinateurs">
+        <p>PC1 à PC7, Ubuntu_machine : postes clients et machines serveurs pour les applications internes.</p>
+    </div>
+
+    <div class="component">
+        <h3>Applications et services</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/888/888879.png" alt="Applications">
+        <p>Reverse proxy, CRM_app, production_app, logicsmart : applications internes accessibles via le réseau.</p>
+    </div>
+
+    <div class="component">
+        <h3>Capteurs et caméras</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/252/252035.png" alt="Capteurs">
+        <p>Capteurs température & humidité, capteur de mouvement, camera_monitor : surveillent et collectent les données physiques en temps réel.</p>
+    </div>
+
+    <div class="component">
+        <h3>Systèmes d’alerte et collecte</h3>
+        <img src="https://cdn-icons-png.flaticon.com/512/1828/1828665.png" alt="Alertes">
+        <p>Système d’alerte sonore et API-collector : notifications et collecte de données pour la supervision du réseau.</p>
+    </div>
+</div>
+
+<footer>
+    &copy; 2025 SmartNet. Tous droits réservés.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

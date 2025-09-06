@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Prédiction du Stock</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="container mt-5">
+    <h2>📈 Prédiction de stock pour un produit</h2>
+
+    <form id="form-prediction" class="mb-4" novalidate>
+      <div class="mb-3">
+        <label for="nom_produit" class="form-label">Nom du produit</label>
+        <input type="text" id="nom_produit" name="nom_produit" class="form-control" required placeholder="Entrez le nom du produit" />
+        <div class="invalid-feedback">Veuillez saisir un nom de produit.</div>
+      </div>
+      <button type="submit" class="btn btn-primary">Obtenir la prédiction</button>
+    </form>
+
+    <div id="resultat" style="display:none;" class="alert"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form-prediction');
+    const divRes = document.getElementById('resultat');
+    const inputNom = document.getElementById('nom_produit');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Cacher le résultat précédent
+      divRes.style.display = 'none';
+      divRes.textContent = '';
+      divRes.className = 'alert';
+
+      // Validation manuelle
+      if (!inputNom.value.trim()) {
+        inputNom.classList.add('is-invalid');
+        return;
+      } else {
+        inputNom.classList.remove('is-invalid');
+      }
+
+      const nom = inputNom.value.trim();
+
+      try {
+        const res = await fetch(`/api/produits/${encodeURIComponent(nom)}/prediction`);
+
+        if (res.ok) {
+          const data = await res.json();
+          divRes.className = 'alert alert-info';
+          divRes.style.display = 'block';
+          divRes.textContent = `Prédiction de la quantité de "${data.nom_produit}" dans 7 jours : ${data.quantite_predite_dans_7_jours}`;
+        } else {
+          const err = await res.json().catch(() => ({}));
+          divRes.className = 'alert alert-danger';
+          divRes.style.display = 'block';
+          divRes.textContent = `Erreur : ${err.message || 'Impossible d\'obtenir la prédiction.'}`;
+        }
+      } catch (error) {
+        divRes.className = 'alert alert-danger';
+        divRes.style.display = 'block';
+        divRes.textContent = 'Erreur réseau ou serveur.';
+        console.error(error);
+      }
+    });
+
+    inputNom.addEventListener('input', () => {
+      if (inputNom.classList.contains('is-invalid') && inputNom.value.trim()) {
+        inputNom.classList.remove('is-invalid');
+      }
+      // Masquer le résultat quand on modifie la saisie pour éviter confusion
+      if (divRes.style.display === 'block') {
+        divRes.style.display = 'none';
+        divRes.textContent = '';
+        divRes.className = 'alert';
+      }
+    });
+  </script>
+</body>
+</html>

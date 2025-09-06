@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Liste des produits</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            padding: 30px;
+            margin: 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        input[type="search"] {
+            display: block;
+            margin: 0 auto 20px auto;
+            padding: 10px;
+            width: 40%;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        a {
+            text-decoration: none;
+            margin: 0 5px;
+            color: #007BFF;
+            font-size: 18px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .btn {
+            display: inline-block;
+            margin: 10px 10px 0 10px;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .ajouter {
+            background-color: #28a745;
+        }
+
+        .ajouter:hover {
+            background-color: #218838;
+        }
+
+        .alertes {
+            background-color: #dc3545;
+        }
+
+        .alertes:hover {
+            background-color: #c82333;
+        }
+
+        .message {
+            text-align: center;
+            color: #555;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .actions a {
+            margin: 0 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>📦 Liste des Produits en Stock</h1>
+
+    <input type="search" id="recherche" placeholder="🔍 Rechercher un produit..." aria-label="Recherche de produit">
+
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">Description</th>
+                <th scope="col">Quantité</th>
+                <th scope="col">Seuil d'Alerte</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="table-produits">
+            <!-- Rempli dynamiquement -->
+        </tbody>
+    </table>
+
+    <div class="message" id="message-vide" style="display:none;">Aucun produit trouvé.</div>
+
+    <div style="text-align: center;">
+        <a class="btn ajouter" href="/stock/ajouter">➕ Ajouter un produit</a>
+        <a class="btn alertes" href="/stock/alerts">🚨 Alertes stock</a>
+    </div>
+
+    <script>
+        let produits = [];
+
+        async function chargerProduits() {
+            try {
+                const res = await fetch('/api/stock');
+                if (!res.ok) throw new Error('Erreur lors du chargement des produits');
+                produits = await res.json();
+                afficherProduits(produits);
+            } catch (e) {
+                const msgVide = document.getElementById('message-vide');
+                msgVide.textContent = "Erreur lors du chargement des produits.";
+                msgVide.style.display = "block";
+                console.error(e);
+            }
+        }
+
+        function afficherProduits(liste) {
+            const tbody = document.getElementById('table-produits');
+            const msgVide = document.getElementById('message-vide');
+            tbody.innerHTML = "";
+
+            if (liste.length === 0) {
+                msgVide.style.display = "block";
+                return;
+            } else {
+                msgVide.style.display = "none";
+            }
+
+            liste.forEach(p => {
+                const tr = document.createElement('tr');
+
+                tr.innerHTML = `
+                    <td>${p.nom || ''}</td>
+                    <td>${p.description || ''}</td>
+                    <td>${p.quantite != null ? p.quantite : ''}</td>
+                    <td>${p.seuil_alerte != null ? p.seuil_alerte : ''}</td>
+                    <td class="actions">
+                        <a href="/stock/modifier/${p.id}" title="Modifier le produit ${p.nom}">✏️</a>
+                        <a href="#" onclick="supprimerProduit('${p.id}'); return false;" title="Supprimer le produit ${p.nom}">🗑️</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function supprimerProduit(id) {
+            if (confirm("Supprimer ce produit ?")) {
+                try {
+                    const res = await fetch(`/api/stock/${id}`, { method: 'DELETE' });
+                    if (!res.ok) throw new Error('Erreur suppression');
+                    await chargerProduits();
+                } catch (e) {
+                    alert('Erreur lors de la suppression');
+                    console.error(e);
+                }
+            }
+        }
+
+        document.getElementById('recherche').addEventListener('input', function () {
+            const terme = this.value.toLowerCase();
+            const filtres = produits.filter(p =>
+                p.nom.toLowerCase().includes(terme) ||
+                (p.description && p.description.toLowerCase().includes(terme))
+            );
+            afficherProduits(filtres);
+        });
+
+        chargerProduits();
+    </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartNet - Incidents</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    body {
+      margin: 0; padding: 0;
+      background-color: #f4f6f8;
+      font-family: 'Nunito', sans-serif;
+      color: #444;
+    }
+    .navbar {
+      background-color: #212529;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.6rem;
+      color: #fff !important;
+      letter-spacing: 0.12em;
+    }
+    .nav-link {
+      color: #bbb !important;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      color: #0d6efd !important;
+    }
+
+    .container-main {
+      max-width: 900px;
+      margin: 90px auto 40px;
+      padding: 30px 40px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(13, 110, 253, 0.15);
+    }
+
+    h2 {
+      font-weight: 800;
+      font-size: 2rem;
+      margin-bottom: 30px;
+      color: #0d6efd;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .incident-card {
+      border-radius: 12px;
+      background-color: #fafafa;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 20px 25px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 190px; /* ✅ corrige la hauteur */
+      transition: box-shadow 0.3s ease, background-color 0.3s ease;
+    }
+    .incident-card:hover {
+      box-shadow: 0 8px 25px rgba(13,110,253,0.3);
+      background-color: #fff;
+      transform: translateY(-4px);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 10px;
+      white-space: nowrap;       /* ✅ empêche de passer à la ligne */
+      overflow: hidden;          /* ✅ masque l’excédent */
+      text-overflow: ellipsis;   /* ✅ ajoute "..." si trop long */
+    }
+
+    .incident-info {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    .incident-info strong {
+      color: #333;
+    }
+
+    .badge-status {
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.45em 1em;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      display: inline-block;
+      margin-top: 5px;
+      width: fit-content;
+      user-select: none;
+    }
+    .badge-status.Ouvert {
+      background-color: #ffecb5;
+      color: #f59e0b;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+    }
+    .badge-status.EnCours {
+      background-color: #bae6fd;
+      color: #0284c7;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    }
+    .badge-status.Resolu {
+      background-color: #bbf7d0;
+      color: #15803d;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.3);
+    }
+
+    .btn-view {
+      align-self: flex-start;
+      margin-top: auto;
+      font-weight: 600;
+      border-radius: 30px;
+      padding: 0.5rem 1.5rem;
+      color: #0d6efd;
+      border: 2px solid #0d6efd;
+      background-color: transparent;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      user-select: none;
+    }
+    .btn-view:hover {
+      background-color: #0d6efd;
+      color: #fff;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+    }
+
+    /* Responsive */
+    @media (max-width: 767px) {
+      .container-main {
+        margin: 80px 15px 30px;
+        padding: 20px 20px;
+      }
+      .incident-card {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">🌐 SmartNet</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarItems" aria-controls="navbarItems" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarItems">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+          <li class="nav-item"><a class="nav-link" href="/equipements">Équipements</a></li>
+          <li class="nav-item"><a class="nav-link" href="/evenements">Événements</a></li>
+          <li class="nav-item"><a class="nav-link" href="/incidents">Incidents</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile"><i class="bi bi-person-circle"></i> Profil</a></li>
+          <li class="nav-item"><a class="nav-link" href="/auth/logout_confirm"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="container-main">
+
+    <h2>🚨 Liste des Incidents{% if component %} - {{ component }}{% endif %}</h2>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% if incidents %}
+        {% for incident in incidents %}
+        <div class="col">
+          <div class="incident-card d-flex flex-column">
+            <h5 class="card-title">{{ incident.titre }}</h5>
+            <p class="incident-info"><strong>Composant :</strong> {{ incident.component or component }}</p>
+            <p class="incident-info"><strong>Date :</strong> {{ incident.date }}</p>
+            <span class="badge-status {{ incident.etat | replace(' ', '') }}">{{ incident.etat }}</span>
+
+            <a href="/incidents/{{ incident.component or component }}/view/{{ incident._id }}" class="btn-view mt-auto">
+              <i class="bi bi-eye"></i> Voir
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="alert alert-info text-center">Aucun incident trouvé.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

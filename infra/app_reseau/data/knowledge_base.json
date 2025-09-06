@@ -1,0 +1,206 @@
+[
+  {
+    "probleme": "Interface réseau est DOWN",
+    "solution": "Vérifier la connexion physique, redémarrer l’interface réseau ou remplacer le câble."
+  },
+  {
+    "probleme": "Erreurs élevées sur l'interface (RX ou TX > 100)",
+    "solution": "Vérifier la qualité du lien, remplacer le câble ou vérifier la configuration du port."
+  },
+  {
+    "probleme": "IP forwarding désactivé",
+    "solution": "Activer le forwarding IP avec la commande : echo 1 > /proc/sys/net/ipv4/ip_forward"
+  },
+  {
+    "probleme": "Nombre insuffisant de règles NAT",
+    "solution": "Configurer les règles NAT correctement avec iptables pour assurer la translation d'adresse."
+  },
+  {
+    "probleme": "Routes manquantes ou incorrectes",
+    "solution": "Ajouter ou corriger les routes statiques avec la commande ip route add."
+  },
+  {
+    "probleme": "Usage CPU élevé",
+    "solution": "Identifier les processus gourmands, redémarrer les services problématiques ou augmenter les ressources CPU."
+  },
+  {
+    "probleme": "Mémoire disponible faible",
+    "solution": "Libérer de la mémoire en arrêtant les processus inutiles ou augmenter la mémoire disponible."
+  },
+  {
+    "probleme": "Nombre insuffisant de règles iptables dans INPUT, OUTPUT ou FORWARD",
+    "solution": "Vérifier la configuration des règles iptables et ajouter les règles nécessaires pour la sécurité et le bon fonctionnement."
+  },
+  {
+    "probleme": "Nombre élevé de paquets DROP détecté",
+    "solution": "Analyser les règles iptables et les logs pour identifier la cause des paquets DROP, ajuster la configuration firewall ou détecter une attaque possible."
+  },
+  {
+    "probleme": "Nombre élevé de connexions actives",
+    "solution": "Vérifier les processus générant les connexions, limiter ou filtrer les connexions si nécessaire."
+  },
+  {
+    "probleme": "Latence élevée vers switch sw-core",
+    "solution": "Vérifier la connexion réseau entre le PC et le switch, tester les câbles et réduire la charge réseau si possible."
+  },
+  {
+    "probleme": "Trafic réseau élevé dépassant le seuil",
+    "solution": "Analyser les applications et processus générant le trafic, limiter ou contrôler la bande passante."
+  },
+  {
+    "probleme": "Incident détecté sur PC (trafic, CPU, mémoire)",
+    "solution": "Examiner les logs et alertes, fermer les applications non essentielles, redémarrer le PC si nécessaire."
+  },
+{
+  "probleme": "Utilisation CPU élevée sur PC",
+  "solution": "Identifier les processus consommant beaucoup de CPU à l'aide d'outils comme psutil ou le gestionnaire de tâches, optimiser ou redémarrer les applications concernées, et vérifier les services ou tâches planifiées inutiles."
+},
+{
+  "probleme": "Utilisation CPU élevée sur router_r",
+  "solution": "Analyser les processus consommateurs de CPU sur router, vérifier les logs système et réseau, redémarrer les services ou le routeur si nécessaire, mettre à jour le firmware et contrôler la charge réseau. Assurer la connectivité à Elasticsearch et vérifier les permissions d'indexation pour garantir une supervision correcte."
+},
+
+
+  {
+    "probleme": "Mémoire RAM faible disponible sur PC",
+    "solution": "Libérer la mémoire en fermant les applications inutiles ou augmenter la RAM."
+  },
+  {
+    "probleme": "Utilisation élevée du disque principal sur PC",
+    "solution": "Nettoyer les fichiers temporaires, vérifier les processus d’écriture intensifs."
+  },
+  {
+    "probleme": "Nombre élevé de processus actifs sur PC",
+    "solution": "Identifier et fermer les processus non nécessaires."
+  },
+  {
+    "probleme": "CPU élevé sur machine Ubuntu",
+    "solution": "Vérifier les processus consommant trop de CPU, redémarrer le conteneur Ubuntu ou optimiser les services."
+  },
+  {
+    "probleme": "Mémoire élevée utilisée sur machine Ubuntu",
+    "solution": "Analyser l'utilisation mémoire, libérer la mémoire ou redémarrer le conteneur Ubuntu."
+  },
+  {
+    "probleme": "Redémarrage automatique du conteneur Ubuntu dû à surcharge",
+    "solution": "Vérifier les logs du conteneur, optimiser les applications tournant dans le conteneur ou augmenter les ressources."
+  },
+  {
+    "probleme": "Température élevée détectée par sensor1 (>35°C)",
+    "solution": "Vérifier les conditions environnementales, activer la ventilation ou le refroidissement, et alerter l’administrateur."
+  },
+  {
+    "probleme": "Humidité élevée détectée par sensor1 (>90%)",
+    "solution": "Vérifier la source d’humidité, assurer la ventilation, et surveiller les risques de corrosion ou de dysfonctionnements."
+  },
+  {
+    "probleme": "Connexion Elasticsearch échouée",
+    "solution": "Vérifier la disponibilité du serveur Elasticsearch, les paramètres de connexion et les autorisations d'indexation."
+  },
+  {
+    "probleme": "Erreur HTTP lors de l'envoi des données au serveur API",
+    "solution": "Vérifier l'adresse, le port et la disponibilité du serveur API, ainsi que la connectivité réseau."
+  },
+  {
+    "probleme": "Impossible de récupérer les données météo",
+    "solution": "Vérifier la clé API OpenWeatherMap, la connectivité réseau et la validité des paramètres de requête."
+  },
+  {
+    "probleme": "Valeurs de température ou d'humidité aberrantes ou manquantes",
+    "solution": "Vérifier la source des données, les erreurs d'API, et implémenter une validation des valeurs reçues."
+  },
+  {
+    "probleme": "Notifications non envoyées à Elasticsearch",
+    "solution": "Vérifier la connectivité vers Elasticsearch, les permissions d'indexation, et les erreurs dans les logs."
+  },
+  {
+    "probleme": "Serveur Flask non disponible ou planté",
+    "solution": "Redémarrer le service Flask, vérifier les erreurs d'exécution et s'assurer que le port n'est pas bloqué."
+  },
+  {
+    "probleme": "Export Prometheus non accessible",
+    "solution": "Vérifier que le serveur Prometheus est démarré, que le port est ouvert et que le endpoint /metrics répond."
+  },
+  {
+    "probleme": "Intervalle de vérification trop court ou trop long",
+    "solution": "Ajuster la variable CHECK_INTERVAL pour équilibrer fréquence des relevés et charge système."
+  },
+  {
+    "probleme": "Latence réseau élevée détectée sur PC",
+    "solution": "Tester la connexion réseau, vérifier les routeurs et switches, réduire la charge réseau si nécessaire."
+  },
+  {
+    "probleme": "Trafic réseau anormalement élevé détecté sur PC",
+    "solution": "Analyser les processus générant le trafic, vérifier la présence d'applications malveillantes ou de transferts excessifs."
+  },
+  {
+    "probleme": "Utilisation CPU excessive détectée sur PC",
+    "solution": "Identifier les processus consommant trop de CPU, fermer ou optimiser ces processus."
+  },
+  {
+    "probleme": "Mémoire disponible faible détectée sur PC",
+    "solution": "Fermer les applications inutiles, redémarrer le PC ou augmenter la mémoire physique."
+  },
+  {
+    "probleme": "Utilisation élevée du disque détectée sur PC",
+    "solution": "Nettoyer les fichiers temporaires, vérifier les processus d’écriture intensive et optimiser les applications."
+  },
+  {
+    "probleme": "Nombre élevé de processus actifs sur PC",
+    "solution": "Analyser les processus en cours, fermer les processus non nécessaires ou suspects."
+  },
+  {
+    "probleme": "Taux d'erreurs RX élevé (>1%) sur interface switch sw-core",
+    "solution": "Inspecter les câbles, vérifier la configuration du port et remplacer le matériel défectueux si nécessaire."
+  },
+  {
+    "probleme": "Taux d'erreurs TX élevé (>1%) sur interface switch sw-core",
+    "solution": "Vérifier les configurations d’émission, tester les câbles et remplacer les composants endommagés."
+  },
+  {
+    "probleme": "Saturation du trafic RX détectée (plus de 50 Mo en 5s) sur interface switch sw-core",
+    "solution": "Analyser les flux réseau entrants, vérifier les équipements connectés et envisager l'augmentation de la capacité du lien."
+  },
+  {
+    "probleme": "Saturation du trafic TX détectée (plus de 50 Mo en 5s) sur interface switch sw-core",
+    "solution": "Analyser les flux réseau sortants, identifier les sources de trafic élevé et optimiser ou limiter les applications génératrices."
+  },
+  {
+    "probleme": "Inactivité prolongée détectée sur une interface switch sw-core (>60s sans trafic)",
+    "solution": "Vérifier si l'interface est censée être inactive, sinon tester la connexion et remplacer le matériel si besoin."
+  },
+  {
+    "probleme": "Paquets RX dropped élevés (plus de 100 paquets en intervalle) sur interface switch sw-core",
+    "solution": "Vérifier les congestions, la configuration du buffer et la qualité du lien."
+  },
+  {
+    "probleme": "Paquets TX dropped élevés (plus de 100 paquets en intervalle) sur interface switch sw-core",
+    "solution": "Analyser les congestions, vérifier la configuration du matériel et ajuster les paramètres QoS."
+  },
+  {
+    "probleme": "Collisions élevées détectées sur une interface switch sw-core (plus de 100 en intervalle)",
+    "solution": "Vérifier les duplex, remplacer les câbles ou équipements et corriger les configurations réseau."
+  },
+  {
+    "probleme": "CPU usage élevé (>80%)",
+    "solution": "Identifier les processus consommateurs de CPU, optimiser ou arrêter les services lourds, augmenter les ressources si besoin."
+  },
+  {
+    "probleme": "Mémoire disponible faible (<100MB)",
+    "solution": "Libérer de la mémoire, arrêter les processus inutiles, ou augmenter la mémoire physique."
+  },
+{
+  "probleme": "Utilisation CPU élevée sur router_r0, router_r1 ou router_r3",
+  "solution": "Analyser les processus gourmands sur le routeur concerné, vérifier les logs système et réseau, redémarrer les services ou le routeur si nécessaire, mettre à jour le firmware, contrôler la charge réseau et optimiser la configuration. Envisager une montée en puissance matérielle si le problème persiste. Vérifier aussi la connectivité et les permissions Elasticsearch pour assurer une bonne supervision et détection des anomalies."
+}
+,
+  {
+    "probleme": "Détection de mouvement",
+    "solution": "Vérifier la source vidéo ou le capteur pour confirmer la détection. Analyser la taille et la zone des pixels détectés. En cas de mouvement attendu, déclencher l’alerte et notifier l’administrateur. Sinon, vérifier la calibration du capteur, nettoyer la lentille, ajuster la sensibilité ou diagnostiquer matériel/logiciel en cas de détections répétées non justifiées."
+  },
+  {
+    "probleme": "Échec d'envoi de l'alerte à Elasticsearch",
+    "solution": "Vérifier la connectivité réseau, les paramètres d'authentification et la disponibilité du serveur Elasticsearch."
+  }
+]
+

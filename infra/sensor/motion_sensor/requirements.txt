@@ -1,0 +1,6 @@
+flask
+opencv-python-headless
+prometheus_client
+elasticsearch
+requests
+

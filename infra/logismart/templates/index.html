@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tableau de bord | Gestion logistique</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #334e68;
+      padding: 25px 40px;
+      text-align: center;
+      font-family: 'Roboto Slab', serif;
+      font-weight: 700;
+      font-size: 2.25rem;
+      color: #f1f5f9;
+      letter-spacing: 0.08em;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    main {
+      flex-grow: 1;
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+      width: 100%;
+    }
+    h1 {
+      color: #334e68;
+      font-family: 'Roboto Slab', serif;
+      font-weight: 700;
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 35px 30px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      color: #334e68;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      outline-offset: 4px;
+    }
+    .card:hover,
+    .card:focus {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.15);
+      outline: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .icon {
+      width: 48px;
+      height: 48px;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-family: 'Roboto Slab', serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #1e293b;
+    }
+    .card-desc {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #475569;
+      margin-bottom: 30px;
+    }
+
+    .card-button {
+      align-self: flex-start;
+      padding: 12px 24px;
+      font-weight: 600;
+      border-radius: 50px;
+      text-decoration: none;
+      color: #f8fafc;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      user-select: none;
+    }
+
+    /* Produits */
+    .card-produits .card-button {
+      background-color: #0d3b66;
+    }
+    .card-produits .card-button:hover,
+    .card-produits .card-button:focus {
+      background-color: #062b48;
+    }
+
+    /* Livraisons */
+    .card-livraisons .card-button {
+      background-color: #1b4332;
+    }
+    .card-livraisons .card-button:hover,
+    .card-livraisons .card-button:focus {
+      background-color: #0e2a1f;
+    }
+
+    /* Stock */
+    .card-stock .card-button {
+      background-color: #d97706;
+    }
+    .card-stock .card-button:hover,
+    .card-stock .card-button:focus {
+      background-color: #b25d04;
+    }
+
+    footer {
+      background: #334e68;
+      color: #d9e2ec;
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      header { font-size: 1.8rem; padding: 18px 15px; }
+      h1 { font-size: 2rem; margin-bottom: 30px; }
+      .card { padding: 25px 20px; }
+      .card-button { padding: 10px 20px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>logismart</header>
+
+<main>
+  <h1>Bienvenue sur votre tableau de bord</h1>
+  <div class="cards">
+
+    <section class="card card-produits" tabindex="0" role="link" aria-label="Accéder à la liste des produits" onclick="location.href='/produit/liste'" onkeypress="if(event.key==='Enter'){location.href='/produit/liste'}">
+      <div class="card-header">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="2" fill="none"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/><line x1="10" y1="4" x2="10" y2="20" stroke="currentColor" stroke-width="2"/></svg>
+        <h2 class="card-title">Produits</h2>
+      </div>
+      <p class="card-desc">Gérez la liste complète des produits : ajoutez, modifiez et supprimez facilement.</p>
+      <a href="/produit/liste" class="card-button">Voir les produits</a>
+    </section>
+
+    <section class="card card-livraisons" tabindex="0" role="link" aria-label="Accéder à la liste des livraisons" onclick="location.href='/livraison/liste'" onkeypress="if(event.key==='Enter'){location.href='/livraison/liste'}">
+      <div class="card-header">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l4-4 3 3 7-7 4 4v9a2 2 0 0 1-2 2H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 17h18" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <h2 class="card-title">Livraisons</h2>
+      </div>
+      <p class="card-desc">Suivez et gérez toutes les livraisons reçues, avec possibilité d’ajouter et de modifier.</p>
+      <a href="/livraison/liste" class="card-button">Voir les livraisons</a>
+    </section>
+
+    <section class="card card-stock" tabindex="0" role="link" aria-label="Accéder à la liste du stock" onclick="location.href='/stock/liste'" onkeypress="if(event.key==='Enter'){location.href='/stock/liste'}">
+      <div class="card-header">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <h2 class="card-title">Stock</h2>
+      </div>
+      <p class="card-desc">Visualisez et gérez l’état de votre stock pour un suivi optimal.</p>
+      <a href="/stock/liste" class="card-button">Voir le stock</a>
+    </section>
+
+  </div>
+</main>
+
+
+</body>
+</html>
